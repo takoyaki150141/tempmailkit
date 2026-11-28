@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tempmail-client"
+version = "0.8.0"
+description = "複数の使い捨てメール(temp mail)サービスを共通インターフェースで扱うPythonライブラリ"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "requests>=2.25",
+]
+
+[tool.setuptools.packages.find]
+include = ["tempmail_client*"]
