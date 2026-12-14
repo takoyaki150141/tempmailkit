@@ -34,10 +34,11 @@
 ## インストール
 
 ```bash
-pip install .
+pip install git+https://github.com/takoyaki150141/tempmailkit.git
 ```
 
-または zip を展開して `tempmailkit` ディレクトリをそのままプロジェクトに置いてください。
+リポジトリを clone した場合は `pip install .` でも入ります。
+zip を展開して `tempmailkit` ディレクトリをそのままプロジェクトに置いても動きます。
 
 ## 使い方
 
