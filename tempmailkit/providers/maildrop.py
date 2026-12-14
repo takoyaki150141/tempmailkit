@@ -12,6 +12,7 @@ import secrets
 from typing import Any, List, Optional
 
 from ..base import Inbox, Message, TempMailError, TempMailProvider
+from ._mailbox import split_address
 
 _HTML_TAG = re.compile(r"<[^>]+>")
 
@@ -20,6 +21,7 @@ class MaildropProvider(TempMailProvider):
     name = "maildrop"
     base_url = "https://api.maildrop.cc/graphql"
     domains = ["maildrop.cc"]
+    supports_resume = True
 
     # -- 内部ヘルパー -----------------------------------------------------
 
@@ -47,6 +49,17 @@ class MaildropProvider(TempMailProvider):
             email=f"{local}@{host}",
             provider=self.name,
             raw={"mailbox": local, "domain": host},
+            _client=self,
+        )
+
+    def resume(self, email: str = "", **state: Any) -> Inbox:
+        """公開メールボックスなので、アドレスだけで開き直せる。"""
+        local, host = split_address(email)
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"mailbox": state.get("mailbox") or local,
+                 "domain": state.get("domain") or host},
             _client=self,
         )
 

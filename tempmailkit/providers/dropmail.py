@@ -24,6 +24,7 @@ _API_HOST = "https://dropmail.me"
 class DropMailProvider(TempMailProvider):
     name = "dropmail"
     base_url = _API_HOST
+    supports_resume = True
 
     def __init__(self, session: Optional[requests.Session] = None, timeout: float = 15.0):
         super().__init__(session, timeout)
@@ -122,6 +123,29 @@ class DropMailProvider(TempMailProvider):
             provider=self.name,
             raw={"session_id": session.get("id", ""), "address_id": address.get("id", ""),
                  "restore_key": address.get("restoreKey", ""), "token": self._token},
+            _client=self,
+        )
+
+    def resume(
+        self,
+        email: str = "",
+        session_id: str = "",
+        token: Optional[str] = None,
+        address_id: str = "",
+        restore_key: str = "",
+        **_: Any,
+    ) -> Inbox:
+        """セッションID から開き直す。トークンは無ければ作り直す。"""
+        if not email:
+            raise TempMailError(f"[{self.name}] email が必要です")
+        if not session_id:
+            raise TempMailError(f"[{self.name}] session_id が必要です")
+        self._token = token or self._make_token()
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"session_id": session_id, "address_id": address_id,
+                 "restore_key": restore_key, "token": self._token},
             _client=self,
         )
 

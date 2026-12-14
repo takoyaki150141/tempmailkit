@@ -8,7 +8,7 @@ import secrets
 import string
 from typing import Any, List, Optional
 
-from ..base import Inbox, Message, TempMailProvider
+from ..base import Inbox, Message, TempMailError, TempMailProvider
 
 
 def _random_string(length: int = 10) -> str:
@@ -19,6 +19,7 @@ def _random_string(length: int = 10) -> str:
 class MailTmProvider(TempMailProvider):
     name = "mail_tm"
     base_url = "https://api.mail.tm"
+    supports_resume = True
 
     def create_email(
         self,
@@ -31,8 +32,6 @@ class MailTmProvider(TempMailProvider):
             domains = self._request("GET", f"{self.base_url}/domains")
             items = domains.get("hydra:member") or domains.get("member") or []
             if not items:
-                from ..base import TempMailError
-
                 raise TempMailError("[mail_tm] 利用可能なドメインが取得できませんでした")
             domain = items[0]["domain"]
 
@@ -45,12 +44,7 @@ class MailTmProvider(TempMailProvider):
             f"{self.base_url}/accounts",
             json={"address": address, "password": password},
         )
-        token_data = self._request(
-            "POST",
-            f"{self.base_url}/token",
-            json={"address": address, "password": password},
-        )
-        token = token_data["token"]
+        token = self._login(address, password)
 
         return Inbox(
             email=address,
@@ -58,6 +52,40 @@ class MailTmProvider(TempMailProvider):
             raw={"password": password, "token": token},
             _client=self,
         )
+
+    # -- 再ログイン ---------------------------------------------------------
+
+    def _login(self, address: str, password: str) -> str:
+        """アドレスとパスワードでトークンを取り直す。"""
+        token_data = self._request(
+            "POST",
+            f"{self.base_url}/token",
+            json={"address": address, "password": password},
+        )
+        return token_data["token"]
+
+    def resume(
+        self, email: str = "", password: Optional[str] = None, token: Optional[str] = None, **_: Any
+    ) -> Inbox:
+        """`password` からトークンを取り直すか、`token` をそのまま使って開き直す。"""
+        if not email:
+            raise TempMailError(f"[{self.name}] email が必要です")
+        if not token:
+            if not password:
+                raise TempMailError(
+                    f"[{self.name}] 再ログインには password か token が必要です"
+                )
+            token = self._login(email, password)
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"password": password or "", "token": token},
+            _client=self,
+        )
+
+    def login(self, email: str, password: str) -> Inbox:
+        """保存したアドレスとパスワードでログインし直す。"""
+        return self.resume(email=email, password=password)
 
     def get_messages(self, inbox: Inbox) -> List[Message]:
         token = inbox.raw.get("token")

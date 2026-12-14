@@ -4,10 +4,12 @@
 
 from __future__ import annotations
 
+import json
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Union
 
 import requests
 
@@ -58,6 +60,42 @@ class Inbox:
             )
         return self._client
 
+    # -- 保存と復元 ---------------------------------------------------------
+
+    def to_dict(self) -> Dict[str, Any]:
+        """JSON に書ける形へ変換する。provider と raw を含む。"""
+        return {
+            "email": self.email,
+            "provider": self.provider,
+            "raw": dict(self.raw),
+        }
+
+    @classmethod
+    def from_dict(
+        cls, data: Union[Dict[str, Any], str, bytes], client: Optional["TempMailProvider"] = None
+    ) -> "Inbox":
+        """`to_dict()` の結果（またはその JSON 文字列）から Inbox を作る。"""
+        if isinstance(data, (str, bytes)):
+            data = json.loads(data)
+        email = str(data.get("email") or "")
+        if not email:
+            raise TempMailError("Inbox の復元に失敗しました: email がありません")
+        return cls(
+            email=email,
+            provider=str(data.get("provider") or ""),
+            raw=dict(data.get("raw") or {}),
+            _client=client,
+        )
+
+    def save(self, path: Union[str, Path]) -> Path:
+        """provider と raw を JSON ファイルに保存する。復元は `open_inbox()` に渡す。"""
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return target
+
     def __str__(self) -> str:
         return self.email
 
@@ -85,6 +123,11 @@ class TempMailProvider(ABC):
 
     def __init__(self, session: Optional[requests.Session] = None, timeout: float = 15.0):
         self.session = session or requests.Session()
+        # requests の既定 UA は一部サイトで 403 になるため、ブラウザ相当に差し替える
+        self.session.headers["User-Agent"] = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+        )
         self.timeout = timeout
 
     # -- 各プロバイダーが実装する部分 ---------------------------------------
@@ -96,6 +139,21 @@ class TempMailProvider(ABC):
     @abstractmethod
     def get_messages(self, inbox: Inbox) -> List[Message]:
         """受信メッセージ一覧を取得する。"""
+
+    # -- 再ログイン ---------------------------------------------------------
+
+    #: `resume()` で保存済みの受信箱を開き直せるか
+    supports_resume: bool = False
+
+    def resume(self, email: str = "", **state: Any) -> Inbox:
+        """保存しておいた情報から同じ受信箱を開き直す。
+
+        必要な `state` はプロバイダーごとに違う（トークン、パスワード、
+        セッションID など）。`Inbox.to_dict()` の `raw` をそのまま渡せる。
+        """
+        raise TempMailError(
+            f"[{self.name}] このプロバイダーは再ログインに対応していません"
+        )
 
     # -- 共通実装 -----------------------------------------------------------
 

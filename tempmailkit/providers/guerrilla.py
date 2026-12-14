@@ -18,6 +18,7 @@ _HTML_TAG = re.compile(r"<[^>]+>")
 class GuerrillaMailProvider(TempMailProvider):
     name = "guerrilla"
     base_url = "https://api.guerrillamail.com/ajax.php"
+    supports_resume = True
 
     def __init__(self, session=None, timeout: float = 15.0):
         super().__init__(session, timeout)
@@ -59,6 +60,19 @@ class GuerrillaMailProvider(TempMailProvider):
             email=email,
             provider=self.name,
             raw={"sid_token": sid, "alias": data.get("alias", "")},
+            _client=self,
+        )
+
+    def resume(self, email: str = "", sid_token: str = "", **_: Any) -> Inbox:
+        """セッショントークンから開き直す（失効は約1時間）。"""
+        if not email:
+            raise TempMailError(f"[{self.name}] email が必要です")
+        if not sid_token:
+            raise TempMailError(f"[{self.name}] sid_token が必要です")
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"sid_token": sid_token},
             _client=self,
         )
 

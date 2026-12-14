@@ -8,6 +8,12 @@ from .catchmail import CatchMailProvider
 from .mailforspam import MailForSpamProvider
 from .ta_easy import TaEasyProvider
 from .mail_cx import MailCxProvider
+from .inboxes import InboxesProvider
+from .harakirimail import HarakiriMailProvider
+from .temp_mail_org import TempMailOrgProvider
+from .mailshelf import MailShelfProvider
+from .onetime_mail import OneTimeMailProvider
+from .suteado import SuteadoProvider
 
 PROVIDERS = {
     TempMailIOProvider.name: TempMailIOProvider,
@@ -20,6 +26,12 @@ PROVIDERS = {
     MailForSpamProvider.name: MailForSpamProvider,
     TaEasyProvider.name: TaEasyProvider,
     MailCxProvider.name: MailCxProvider,
+    InboxesProvider.name: InboxesProvider,
+    HarakiriMailProvider.name: HarakiriMailProvider,
+    TempMailOrgProvider.name: TempMailOrgProvider,
+    MailShelfProvider.name: MailShelfProvider,
+    OneTimeMailProvider.name: OneTimeMailProvider,
+    SuteadoProvider.name: SuteadoProvider,
 }
 
 __all__ = [
@@ -33,5 +45,11 @@ __all__ = [
     "MailForSpamProvider",
     "TaEasyProvider",
     "MailCxProvider",
+    "InboxesProvider",
+    "HarakiriMailProvider",
+    "TempMailOrgProvider",
+    "MailShelfProvider",
+    "OneTimeMailProvider",
+    "SuteadoProvider",
     "PROVIDERS",
 ]

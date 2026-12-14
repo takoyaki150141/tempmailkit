@@ -11,6 +11,7 @@ import secrets
 from typing import Any, List, Optional
 
 from ..base import Inbox, Message, TempMailError, TempMailProvider
+from ._mailbox import split_address
 from ._norm import to_message
 
 
@@ -18,6 +19,7 @@ class MailForSpamProvider(TempMailProvider):
     name = "mailforspam"
     base_url = "https://api.mailforspam.com/api"
     domains = ["mailforspam.com"]
+    supports_resume = True
 
     def __init__(self, session=None, timeout: float = 15.0):
         super().__init__(session, timeout)
@@ -35,6 +37,17 @@ class MailForSpamProvider(TempMailProvider):
             email=f"{local}@{host}",
             provider=self.name,
             raw={"mailbox": local, "domain": host},
+            _client=self,
+        )
+
+    def resume(self, email: str = "", **state: Any) -> Inbox:
+        """公開メールボックスなので、アドレスだけで開き直せる。"""
+        local, host = split_address(email)
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"mailbox": state.get("mailbox") or local,
+                 "domain": state.get("domain") or host},
             _client=self,
         )
 

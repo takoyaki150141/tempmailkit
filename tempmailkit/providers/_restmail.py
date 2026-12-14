@@ -14,6 +14,7 @@ import time
 from typing import Any, List, Optional
 
 from ..base import Inbox, Message, TempMailError, TempMailProvider
+from ._mailbox import split_address
 
 _HTML_TAG = re.compile(r"<[^>]+>")
 
@@ -32,6 +33,7 @@ class RestMailboxProvider(TempMailProvider):
     name = "restmailbox"
     base_url = ""
     domains: List[str] = []
+    supports_resume = True
 
     @staticmethod
     def _strip(html: str) -> str:
@@ -65,6 +67,17 @@ class RestMailboxProvider(TempMailProvider):
             email=f"{local}@{host}",
             provider=self.name,
             raw={"mailbox": local, "domain": host},
+            _client=self,
+        )
+
+    def resume(self, email: str = "", **state: Any) -> Inbox:
+        """アドレスを渡すだけで同じ受信箱を開き直す（認証不要）。"""
+        local, host = split_address(email)
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"mailbox": state.get("mailbox") or local,
+                 "domain": state.get("domain") or host},
             _client=self,
         )
 

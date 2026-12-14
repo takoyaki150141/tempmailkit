@@ -1,22 +1,28 @@
 from typing import Any, Callable, Optional
 
 from .base import Inbox, Message, TempMailError, TempMailProvider
-from .factory import get_provider, list_providers
+from .factory import get_provider, list_providers, open_inbox
 from .providers import (
     CatchMailProvider,
     DropMailProvider,
     GrabMailProvider,
     GuerrillaMailProvider,
+    HarakiriMailProvider,
+    InboxesProvider,
     MailCxProvider,
     MailForSpamProvider,
+    MailShelfProvider,
     MaildropProvider,
     MailTmProvider,
+    OneTimeMailProvider,
+    SuteadoProvider,
     TaEasyProvider,
     TempMailIOProvider,
+    TempMailOrgProvider,
 )
 
 # サイトごとに直接インポートして使うための短いエイリアス
-# 例: from tempmail_client import Guerrilla
+# 例: from tempmailkit import Guerrilla
 TempMailIO = TempMailIOProvider
 MailTm = MailTmProvider
 DropMail = DropMailProvider
@@ -27,6 +33,12 @@ CatchMail = CatchMailProvider
 MailForSpam = MailForSpamProvider
 TaEasy = TaEasyProvider
 MailCx = MailCxProvider
+Inboxes = InboxesProvider
+HarakiriMail = HarakiriMailProvider
+TempMailOrg = TempMailOrgProvider
+MailShelf = MailShelfProvider
+OneTimeMail = OneTimeMailProvider
+Suteado = SuteadoProvider
 
 DEFAULT_PROVIDER = "temp_mail_io"
 
@@ -57,6 +69,7 @@ def receive(
     inbox = new_inbox(provider, **kwargs)
     return inbox.wait_for_message(timeout=timeout, interval=interval, predicate=predicate)
 
+
 __all__ = [
     "Inbox",
     "Message",
@@ -64,6 +77,7 @@ __all__ = [
     "TempMailProvider",
     "get_provider",
     "list_providers",
+    "open_inbox",
     "DEFAULT_PROVIDER",
     # フルネーム
     "MailTmProvider",
@@ -76,6 +90,12 @@ __all__ = [
     "MailForSpamProvider",
     "TaEasyProvider",
     "MailCxProvider",
+    "InboxesProvider",
+    "HarakiriMailProvider",
+    "TempMailOrgProvider",
+    "MailShelfProvider",
+    "OneTimeMailProvider",
+    "SuteadoProvider",
     # 短いエイリアス
     "MailTm",
     "TempMailIO",
@@ -87,9 +107,15 @@ __all__ = [
     "MailForSpam",
     "TaEasy",
     "MailCx",
+    "Inboxes",
+    "HarakiriMail",
+    "TempMailOrg",
+    "MailShelf",
+    "OneTimeMail",
+    "Suteado",
     # ワンショットヘルパー
     "new_inbox",
     "receive",
 ]
 
-__version__ = "0.8.0"
+__version__ = "0.10.0"

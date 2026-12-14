@@ -1,16 +1,28 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tempmail-client"
-version = "0.8.0"
+name = "tempmailkit"
+version = "0.10.0"
 description = "複数の使い捨てメール(temp mail)サービスを共通インターフェースで扱うPythonライブラリ"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "takoyaki150141" }]
 requires-python = ">=3.8"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Communications :: Email",
+]
 dependencies = [
     "requests>=2.25",
 ]
 
+[project.urls]
+Homepage = "https://github.com/takoyaki150141/tempmailkit"
+Issues = "https://github.com/takoyaki150141/tempmailkit/issues"
+
 [tool.setuptools.packages.find]
-include = ["tempmail_client*"]
+include = ["tempmailkit*"]

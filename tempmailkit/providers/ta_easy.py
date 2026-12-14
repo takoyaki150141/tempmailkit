@@ -18,6 +18,7 @@ _ORIGIN = "https://www.ta-easy.com"
 class TaEasyProvider(TempMailProvider):
     name = "ta_easy"
     base_url = "https://api-endpoint.ta-easy.com"
+    supports_resume = True
 
     def __init__(self, session=None, timeout: float = 15.0):
         super().__init__(session, timeout)
@@ -39,6 +40,19 @@ class TaEasyProvider(TempMailProvider):
             email=address,
             provider=self.name,
             raw={"token": token, "expires_at": data.get("expiresAt")},
+            _client=self,
+        )
+
+    def resume(self, email: str = "", token: str = "", **state: Any) -> Inbox:
+        """発行時のトークンから開き直す。"""
+        if not email:
+            raise TempMailError(f"[{self.name}] email が必要です")
+        if not token:
+            raise TempMailError(f"[{self.name}] token が必要です")
+        return Inbox(
+            email=email,
+            provider=self.name,
+            raw={"token": token, "expires_at": state.get("expires_at")},
             _client=self,
         )
 
